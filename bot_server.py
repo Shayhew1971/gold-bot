@@ -19,11 +19,11 @@ def send(msg):
     requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": msg}, timeout=15)
 
 def load_state():
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE) as f: return json.load(f)
-        except: pass
-    return {"date": "", "count": 0}
+    try:
+        with open("state.json") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"date": str(datetime.now(pytz.timezone("Europe/London")).date()), "count": 0}
 
 def save_state(s):
     with open(STATE_FILE, "w") as f: json.dump(s, f)

@@ -1,0 +1,112 @@
+import yfinance as yf
+import pandas as pd
+import requests
+import os, json
+from datetime import datetime, time
+import pytz
+
+# --- PUT YOUR DETAILS HERE (same as before) ---
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN" , "9152329950:AAEiWFm-2_26TL0uSudzGYzPkBV4LKmJiBM"
+TELEGRAM_CHAT_ID = os.environ.get(TELEGRAM_CHAT_ID" , "5225533549"
+# ----------------------------------------------
+
+LONDON = pytz.timezone("Europe/London")
+STATE_FILE = "bot_state.json"
+KILL_FILE = "KILL_SWITCH.txt"
+
+def send(msg):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    requests.post(url, data={"chat_id": TELEGRAM_CHAT_ID, "text": msg}, timeout=15)
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE) as f: return json.load(f)
+        except: pass
+    return {"date": "", "count": 0}
+
+def save_state(s):
+    with open(STATE_FILE, "w") as f: json.dump(s, f)
+
+def main():
+    now = datetime.now(LONDON)
+    today = now.strftime("%Y-%m-%d")
+
+    # Kill-switch
+    if os.path.exists(KILL_FILE):
+        return
+
+    # Only Mon-Fri, 8:00 - 10:30 London
+    if now.weekday() >= 5: # Sat/Sun
+        return
+    if not (time(8,0) <= now.time() <= time(10,30)):
+        return
+
+    state = load_state()
+    if state.get("date") != today:
+        state = {"date": today, "count": 0}
+    if state["count"] >= 3:
+        return
+
+    # Get Gold data
+    df = yf.download("GC=F", period="5d", interval="15m", progress=False, auto_adjust=True)
+    if df is None or len(df) < 60:
+        return
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df.dropna()
+
+    df_h1 = yf.download("GC=F", period="10d", interval="1h", progress=False, auto_adjust=True)
+    if isinstance(df_h1.columns, pd.MultiIndex):
+        df_h1.columns = df_h1.columns.get_level_values(0)
+    df_h1 = df_h1.dropna()
+    df_h1["EMA50"] = df_h1["Close"].ewm(span=50).mean()
+    trend_up = df_h1["Close"].iloc[-1] > df_h1["EMA50"].iloc[-1]
+
+    df["EMA20"] = df["Close"].ewm(span=20).mean()
+    # RSI 14
+    delta = df["Close"].diff()
+    gain = delta.where(delta > 0, 0).rolling(14).mean()
+    loss = (-delta.where(delta < 0, 0)).rolling(14).mean()
+    rs = gain / loss
+    df["RSI"] = 100 - (100 / (1 + rs))
+
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+    price = float(last["Close"])
+    ema20 = float(last["EMA20"])
+    rsi = float(last["RSI"])
+
+    # Pullback setup: price near EMA20 + RSI not overbought/oversold
+    signal = None
+    if trend_up and abs(price - ema20) / ema20 < 0.0015 and 40 < rsi < 65:
+        signal = "LONG"
+    elif not trend_up and abs(price - ema20) / ema20 < 0.0015 and 35 < rsi < 60:
+        signal = "SHORT"
+
+    if not signal:
+        return
+
+    state["count"] += 1
+    save_state(state)
+
+    if signal == "LONG":
+        stop = price - 12
+        target = price + 24
+    else:
+        stop = price + 12
+        target = price - 24
+
+    msg = (
+        f"GOLD {signal} PULLBACK SETUP #{state['count']}/3\n"
+        f"Price: {price:.2f}\n"
+        f"Stop: {stop:.2f} (12 pts)\n"
+        f"Target: {target:.2f} (24 pts)\n"
+        f"Size for £10 risk: 0.83\n"
+        f"Trend 1H: {'UP' if trend_up else 'DOWN'} | RSI 15m: {rsi:.1f}\n"
+        f"Check IG demo, place manually. Max 3/day."
+    )
+    send(msg)
+
+if __name__ == "__main__":
+    main()

@@ -6,8 +6,8 @@ from datetime import datetime, time
 import pytz
 
 # --- PUT YOUR DETAILS HERE (same as before) ---
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN" , "9152329950:AAEiWFm-2_26TL0uSudzGYzPkBV4LKmJiBM"
-TELEGRAM_CHAT_ID = os.environ.get(TELEGRAM_CHAT_ID" , "5225533549"
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN" , "")
+TELEGRAM_CHAT_ID = os.environ.get(TELEGRAM_CHAT_ID" , "")
 # ----------------------------------------------
 
 LONDON = pytz.timezone("Europe/London")

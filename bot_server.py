@@ -7,7 +7,7 @@ import pytz
 
 # --- PUT YOUR DETAILS HERE (same as before) ---
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN" , "")
-TELEGRAM_CHAT_ID = os.environ.get(TELEGRAM_CHAT_ID" , "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID" , "")
 # ----------------------------------------------
 
 LONDON = pytz.timezone("Europe/London")

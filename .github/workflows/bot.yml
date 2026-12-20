@@ -15,7 +15,6 @@ jobs:
           python-version: '3.11'
       - run: pip install yfinance pandas requests pytz
       - run: ls -la
-      - run: curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} -d text="Test from GitHub - bot is connected"
       - run: python bot_server.py
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}

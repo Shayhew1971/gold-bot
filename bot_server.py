@@ -76,12 +76,19 @@ def main():
     price = float(last["Close"])
     ema20 = float(last["EMA20"])
     rsi = float(last["RSI"])
-
+    # HTF bias: H1 close vs H1 EMA20
+    htf = yf.download("GC=F", period="5d", interval="1h", progress=False, auto_adjust=True)
+    if isinstance(htf.columns, pd.MultiIndex):
+        htf.columns = htf.columns.get_level_values(0)
+    htf = htf.dropna()
+    htf_ema20 = htf["Close"].ewm(span=20, adjust=False).mean()
+    htf_up = float(htf["Close"].iloc[-1]) > float(htf_ema20.iloc[-1])
+    htf_bias = "UP" if htf_up else "DOWN"
     # Pullback setup: price near EMA20 + RSI not overbought/oversold
     signal = None
-    if trend_up and abs(price - ema20) / ema20 < 0.0015 and 40 < rsi < 65:
+     if trend_up and htf_up and abs(price - ema20) / ema20 < 0.0015 and 40 < rsi < 65:
         signal = "LONG"
-    elif not trend_up and abs(price - ema20) / ema20 < 0.0015 and 35 < rsi < 60:
+    elif not trend_up and not htf_up and abs(price - ema20) / ema20 < 0.0015 and 35 < rsi < 60:
         signal = "SHORT"
 
     if not signal:

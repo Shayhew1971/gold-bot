@@ -84,7 +84,7 @@ def main():
     elif not trend_up and abs(price - ema20) / ema20 < 0.0015 and 35 < rsi < 60:
         signal = "SHORT"
 
-     if not signal:
+    if not signal:
         send(f"Checked gold - no pullback setup yet, bot is alive\nPrice: {price:.2f} | EMA20: {ema20:.2f} | RSI 15m: {rsi:.1f}")
         return
 

@@ -36,10 +36,16 @@ def main():
     if os.path.exists(KILL_FILE):
         return
 
-    # Only Mon-Fri, 8:00 - 10:30 London
-    if now.weekday() >= 5: # Sat/Sun
+    # Kill-switch
+    if os.path.exists(KILL_FILE):
         return
-    if not (time(8,0) <= now.time() <= time(10,30)):
+
+    if now.weekday() >= 5:
+        return   
+    t = now.time()
+    in_morning = time(8, 0) <= t <= time(10, 30)
+    in_afternoon = time(14, 30) <= t <= time(16, 30)
+    if not (in_morning or in_afternoon):
         return
     # UK CPI mornings: stand aside, 07:00 release makes 8-10:30 messy
     UK_CPI_2027 = {"2027-01-20", "2027-02-17", "2027-03-24", "2027-04-21", "2027-05-19", "2027-06-16", "2027-07-21", "2027-08-18", "2027-09-15", "2027-10-20", "2027-11-17", "2027-12-15"}
@@ -50,6 +56,12 @@ def main():
     if today in FED_NEXT_DAY_2027:
         send(f"Morning after Fed decision {today} - check HTF bias and spread before trusting a signal")
 
+        return
+    state = load_state()
+    if state.get("date") != today:
+        state = {"date": today, "count": 0}
+    if state["count"] >= 3:
+        return
         return
     state = load_state()
     if state.get("date") != today:

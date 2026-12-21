@@ -95,7 +95,7 @@ def main():
     htf_bias = "UP" if htf_up else "DOWN"
     # Pullback setup: price near EMA20 + RSI not overbought/oversold
     signal = None
-     if trend_up and htf_up and abs(price - ema20) / ema20 < 0.0015 and 40 < rsi < 65:
+    if trend_up and htf_up and abs(price - ema20) / ema20 < 0.0015 and 40 < rsi < 65:
         signal = "LONG"
     elif not trend_up and not htf_up and abs(price - ema20) / ema20 < 0.0015 and 35 < rsi < 60:
         signal = "SHORT"

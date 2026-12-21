@@ -36,10 +36,6 @@ def main():
     if os.path.exists(KILL_FILE):
         return
 
-    # Kill-switch
-    if os.path.exists(KILL_FILE):
-        return
-
     if now.weekday() >= 5:
         return   
     t = now.time()

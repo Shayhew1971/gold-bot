@@ -66,14 +66,14 @@ def main():
         return
 
     # Get Gold data
-    df = yf.download("GC=F", period="5d", interval="15m", progress=False, auto_adjust=True)
+    df = yf.download("XAUUSD=X", period="5d", interval="15m", progress=False, auto_adjust=True)
     if df is None or len(df) < 60:
         return
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df.dropna()
 
-    df_h1 = yf.download("GC=F", period="10d", interval="1h", progress=False, auto_adjust=True)
+    df_h1 = yf.download("XAUUSD=X", period="10d", interval="1h", progress=False, auto_adjust=True)
     if isinstance(df_h1.columns, pd.MultiIndex):
         df_h1.columns = df_h1.columns.get_level_values(0)
     df_h1 = df_h1.dropna()

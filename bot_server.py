@@ -45,7 +45,7 @@ def main():
         return
     # UK CPI mornings: stand aside, 07:00 release makes 8-10:30 messy
     UK_CPI_2027 = {"2027-01-20", "2027-02-17", "2027-03-24", "2027-04-21", "2027-05-19", "2027-06-16", "2027-07-21", "2027-08-18", "2027-09-15", "2027-10-20", "2027-11-17", "2027-12-15"}
-       if today in UK_CPI_2027:
+    if today in UK_CPI_2027:
         send("UK CPI day - standing aside today")
         return
 

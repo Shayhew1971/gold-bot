@@ -94,7 +94,7 @@ def main():
     ema20 = float(last["EMA20"])
     rsi = float(last["RSI"])
     # HTF bias: H1 close vs H1 EMA20
-    htf = yf.download("GC=F", period="5d", interval="1h", progress=False, auto_adjust=True)
+    htf = yf.download("XAUUSD=X", period="5d", interval="1h", progress=False, auto_adjust=True)
     if isinstance(htf.columns, pd.MultiIndex):
         htf.columns = htf.columns.get_level_values(0)
     htf = htf.dropna()

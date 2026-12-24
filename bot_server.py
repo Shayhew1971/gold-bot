@@ -63,7 +63,7 @@ def main():
         
 
             # Get Gold data
-        df = yf.download(ticker, period="1y" , interval="1d" , progress=False)
+        df = yf.download(ticker, period="10d" , interval="15m" , progress=False)
         if df is None or len(df) < 60:
             continue
         if isinstance(df.columns, pd.MultiIndex):

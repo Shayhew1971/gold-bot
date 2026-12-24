@@ -49,8 +49,7 @@ def main():
         send("UK CPI day - standing aside today")
         return
 
-    if today in FED_NEXT_DAY_2027:
-        send("Fed meeting was yesterday - normal running today, stay alert")
+   
         
     state = load_state()
     if state.get("date") != today:
